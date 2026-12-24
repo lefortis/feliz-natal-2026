@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feliz Natal</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    height: 100vh;
+    overflow: hidden;
+    font-family: Georgia, serif;
+    background: #102b26;
+}
+
+/* CENÁRIO DE NATAL */
+.cenario {
+    position: fixed;
+    inset: 0;
+    background:
+        linear-gradient(rgba(0,0,0,.25), rgba(0,0,0,.35)),
+        url("imagens/mickey-natal.jpeg") center/cover no-repeat;
+    background-color: #173d35;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* NEVE */
+.neve {
+    position: fixed;
+    inset: -20px 0 0;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.floco {
+    position: absolute;
+    top: -20px;
+    color: white;
+    opacity: .9;
+    animation: cair linear infinite;
+}
+
+@keyframes cair {
+    to {
+        transform: translateY(110vh) rotate(360deg);
+    }
+}
+
+/* TEXTO INICIAL */
+.instrucao {
+    position: absolute;
+    top: 9%;
+    width: 100%;
+    text-align: center;
+    color: white;
+    font-size: 23px;
+    text-shadow: 0 2px 8px #000;
+    animation: brilho 2s infinite alternate;
+}
+
+@keyframes brilho {
+    from { opacity: .7; }
+    to { opacity: 1; }
+}
+
+/* ENVELOPE NATALINO */
+.envelope {
+    position: relative;
+    width: 500px;
+    height: 310px;
+
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255,255,255,.018) 0px,
+            rgba(255,255,255,.018) 1px,
+            transparent 1px,
+            transparent 3px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            rgba(0,0,0,.035) 0px,
+            transparent 1px,
+            transparent 3px
+        ),
+        linear-gradient(145deg, #6a0412, #6a0412 65%, #6a0412);
+
+    border: 1px solid #6a0412;
+    border-radius: 3px;
+
+    box-shadow:
+        0 18px 35px rgba(0,0,0,.4),
+        inset 0 0 15px rgba(0,0,0,.12);
+}
+
+/* FRENTE E DOBRAS DO ENVELOPE */
+.frente {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.05),
+            transparent 50%
+        ),
+        linear-gradient(145deg, #6a0412, #6a0412);
+
+    clip-path: polygon(
+        0 0,
+        50% 58%,
+        100% 0,
+        100% 100%,
+        0 100%
+    );
+
+    border-radius: 3px;
+}
+
+/* DOBRAS DIAGONAIS */
+.frente::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 310'%3E%3Cpath d='M0 0 L250 180 L500 0' fill='none' stroke='%23d8b45a' stroke-width='2.2' opacity='.9'/%3E%3C/svg%3E");
+
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+}
+
+.frente::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 42%;
+
+    background: linear-gradient(
+        180deg,
+        rgba(255,255,255,.025),
+        rgba(0,0,0,.08)
+    );
+
+    pointer-events: none;
+}
+
+/* ABA SUPERIOR TRIANGULAR */
+.aba {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+
+    z-index: 7;
+
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255,255,255,.025) 0px,
+            transparent 2px,
+            transparent 4px
+        ),
+        linear-gradient(
+            160deg,
+            #6a0412,
+            #6a0412 70%,
+            #6a0412
+        );
+
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        50% 58%
+    );
+
+    transform-origin: top;
+    transition: transform .4s ease;
+
+    filter: drop-shadow(0 3px 3px rgba(0,0,0,.3));
+}
+
+/* LACRE CIRCULAR */
+.lacre {
+    position: absolute;
+    top: 58%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: 105px;
+    height: 105px;
+
+    border-radius: 50%;
+    overflow: hidden;
+
+    border: 5px solid #d8b45a;
+    background: #8b5b20;
+
+    box-shadow:
+        0 4px 10px rgba(0,0,0,.45),
+        inset 0 0 5px rgba(255,235,180,.6);
+
+    z-index: 20;
+
+    transition: opacity .4s ease;
+}
+
+/* LACRE REAPARECE DEPOIS QUE A ABA FECHA */
+.area-envelope .lacre {
+    transition: opacity .4s ease .5s;
+}
+
+.lacre img {
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
+    border-radius: 50%;
+}
+
+/* LACRE SOME AO ABRIR */
+.area-envelope.aberto .lacre {
+    opacity: 0;
+    pointer-events: none;
+    transition-delay: 0s;
+}
+
+/* ABA ABERTA */
+.area-envelope.aberto .aba {
+    transform: rotateX(180deg);
+    z-index: 1;
+}
+
+/* ==================================
+   ESTÉTICA DA CARTA
+================================== */
+
+.carta {
+    position: absolute;
+    bottom: 15px;
+    left: 10px;
+
+    width: 480px;
+    height: 180px;
+    min-height: 180px;
+    padding: 20px;
+
+    /* BORDA LISTRADA NATALINA */
+    background:
+        linear-gradient(#fffaf0, #fffaf0) padding-box,
+        repeating-linear-gradient(
+            45deg,
+            #a6192e 0px,
+            #a6192e 8px,
+            #fffaf0 8px,
+            #fffaf0 16px,
+            #176447 16px,
+            #176447 24px,
+            #fffaf0 24px,
+            #fffaf0 32px
+        ) border-box;
+
+    border: 12px solid transparent;
+    border-radius: 5px;
+
+    color: #56352c;
+    text-align: center;
+
+    transition:
+        transform 1.2s ease,
+        height 1s ease;
+
+    box-shadow:
+        0 0 12px rgba(0,0,0,.2),
+        inset 0 0 12px rgba(216,180,90,.2);
+
+    overflow: hidden;
+    z-index: 2;
+}
+
+/* CONTEÚDO DA CARTA */
+.carta img,
+.carta h2,
+.carta p,
+.carta .detalhe-carta,
+.carta .carimbo-carta {
+    position: relative;
+    z-index: 1;
+}
+
+/* TÍTULO */
+.carta h2 {
+    font-family: "Segoe Script", "Brush Script MT", cursive;
+    font-size: 29px;
+    font-weight: normal;
+    color: #a6192e;
+    margin-bottom: 12px;
+    text-align: center;
+    text-shadow: 1px 1px 1px rgba(216,180,90,.3);
+}
+
+/* TEXTO */
+.carta p {
+    font-family: "Segoe Print", "Comic Sans MS", cursive;
+    font-size: 14px;
+    line-height: 1.8;
+    text-align: justify;
+    text-indent: 25px;
+    margin-bottom: 13px;
+    color: #56352c;
+}
+
+
+/* ASSINATURA */
+.carta .assinatura {
+    font-family: "Segoe Script", "Brush Script MT", cursive;
+    font-size: 17px;
+    color: #a6192e;
+    text-align: right;
+    text-indent: 0;
+    margin-top: 15px;
+}
+
+/* PRIMEIRA ETAPA DA ABERTURA */
+.area-envelope.carta-subindo .carta {
+    height: 255px;
+    transform: translateY(-100px);
+
+    z-index: 2;
+    overflow: hidden;
+}
+
+/* SEGUNDA ETAPA DA ABERTURA */
+.area-envelope.carta-final .carta {
+    height: 500px;
+    min-height: 340px;
+    max-height: calc(100vh - 40px);
+
+    transform: translateY(50px);
+
+    z-index: 8;
+    overflow-y: auto;
+
+    box-shadow: 0 8px 20px rgba(0,0,0,.3);
+      /* Rolagem suave dentro da carta */
+    scroll-behavior: smooth;
+}
+
+/* FRENTE DO ENVELOPE DURANTE A ABERTURA */
+.area-envelope.aberto .frente {
+    z-index: 3;
+}
+
+/* FECHAMENTO - PRIMEIRA ETAPA */
+.area-envelope.carta-recolhendo .carta {
+    height: 255px;
+    min-height: 255px;
+    transform: translateY(-100px);
+
+    z-index: 8;
+    overflow: hidden;
+}
+
+/* FECHAMENTO - SEGUNDA ETAPA */
+.area-envelope.carta-entrando .carta {
+    height: 250px;
+    min-height: 250px;
+    transform: translateY(0);
+
+    z-index: 2;
+    overflow: hidden;
+}
+
+/* BOTÃO */
+.area-envelope:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 8px;
+    border-radius: 8px;
+}
+
+/* AJUSTE PARA TELAS MENORES */
+@media (max-width: 400px) {
+    .area-envelope {
+        transform: scale(.85);
+    }
+
+    .instrucao {
+        font-size: 19px;
+    }
+}
+
+/* IMAGEM ORIGINAL DA CARTA - MANTIDA */
+.imagem-carta {
+    display: block;
+    width: 110px;
+    height: 110px;
+    object-fit: cover;
+    margin: 0 auto 15px;
+    border-radius: 10px;
+    border: 3px solid #d8b45a;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="cenario">
+
+    <div class="instrucao" id="instrucao">
+        <br><br>
+        <small>Clique no envelope</small>
+    </div>
+
+    <div class="neve" id="neve"></div>
+
+    <div
+        class="area-envelope"
+        id="envelope"
+        role="button"
+        tabindex="0"
+        aria-label="Abrir cartinha de Natal"
+        aria-expanded="false"
+        onclick="abrirCarta()"
+        onkeydown="if(event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            abrirCarta();
+        }"
+    >
+
+        <div class="envelope">
+
+            <div class="carta">
+
+                <!-- FOTO ORIGINAL PRESERVADA -->
+                <img src="imagens/zootopia-natal.jpeg"
+                     class="imagem-carta"
+                     alt="Imagem natalina">
+
+                <h2>Feliz Natal!</h2>
+
+                <p>
+                    Não existe data melhor que o Natal para falar sobre sonhos ou coisas impossíveis. Pelo menos é o que eu acho.
+                <p>
+                    Digo isso porque tem criança que escreve cartinha para uma figura que nem existe, pedindo um monte de coisas que passa a infância sonhando em ter. Tem adulto que pede por um milagre, tem jovem que pede pelo futuro e tem gente como eu, que só agradece. Mas, dois anos atrás, foi diferente. Dois anos atrás, eu pedi. Pedi pelo meu futuro, pedi pela minha vida, pedi para conseguir realizar aquilo que eu sonhava em ter.
+                <p> 
+                    Dois anos atrás, outra coisa também aconteceu no Natal. Uma coisa muito parecida com essa, inclusive. Chegou uma cartinha aí, não chegou?
+                <p>
+                    Pois é. Eu lembro do Caribe, da Disney, de Jorge e Mateus. Lembro que tinha magia, gosto e significado também. Parece que tô tendo um déjà-vu enquanto escrevo isso, inclusive. Mas como pode, no meio de tanta igualdade, existir tanta diferença? Matematicamente falando, parece provar um teorema por absurdo. Quem diria? Quem imaginava? Você imaginava? Porque eu só conseguia enxergar essa realidade em sonho.
+                <p>
+                    Recentemente, a gente conversou sobre uma palavra que eu diria ser o tema desta carta: sonho.
+                <p>
+                    Uma vez, uma pessoa escreveu "sonhos nunca morrem" várias e várias vezes. Aprendi muita coisa com essa pessoa. Aprendi até a gostar e querer comemorar o Natal, aprendi também que não existe limite para sonhar e aprendi, acima de tudo, que cada momento que a gente vive importa. Com essa pessoa, aprendi que a gente consegue amar tanto alguém a ponto de ignorar que essa pessoa acha panetone de frutas mais gostoso que chocotone. Aprendi a sonhar.
+                <p>
+                    Se dois anos atrás eu escrevi uma carta desejando que seu Natal fosse perfeito, hoje eu não sei se conseguiria encontrar palavras suficientes para desejar algo à altura de tudo que você merece. Mas gostaria que você nunca perdesse a capacidade de sonhar, que nunca deixasse de enxergar a pessoa incrível que é e que a vida continuasse te surpreendendo de um jeito que tu nem imagina. Que seus planos encontrem caminhos, que seus medos não sejam maiores que suas vontades e que você sempre tenha motivos para acreditar que coisas bonitas podem acontecer.
+                <p>
+                    E, se naquela época eu pedi pelo meu futuro, hoje tenho muito a agradecer por ele. Pelas coisas que aconteceram, pelas que ainda estão acontecendo e, principalmente, por você.
+                <p>
+                    O que eu desejo é que os sonhos nunca morram. Nem os seus, nem os meus, nem os nossos, nem aqueles que a gente ainda nem sabe que tem.
+                </p>
+                
+
+                <p class="assinatura">
+                    Com carinho,<br>
+                    Letícia ❤️
+                </p>
+
+
+            </div>
+
+            <div class="frente"></div>
+
+            <div class="aba"></div>
+
+            <!-- LACRE COM MICKEY E MINNIE -->
+            <div class="lacre">
+                <img src="imagens/mickey-lacre.jpeg"
+                     alt="Mickey e Minnie no Natal">
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+
+// CONTROLE DAS ANIMAÇÕES
+let animacaoEmAndamento = false;
+
+// ABRIR E FECHAR ENVELOPE
+function abrirCarta() {
+
+    const envelope = document.getElementById("envelope");
+    const instrucao = document.getElementById("instrucao");
+
+    const estaAberto = envelope.classList.contains("aberto");
+
+    // IMPEDE CLIQUES DURANTE AS ANIMAÇÕES
+    if (animacaoEmAndamento) return;
+
+    if (estaAberto) {
+
+        animacaoEmAndamento = true;
+
+        /*
+         FECHAMENTO - PRIMEIRA ETAPA:
+         A CARTA VOLTA DA POSIÇÃO FINAL
+         PARA A POSIÇÃO INTERMEDIÁRIA.
+        */
+
+        envelope.classList.remove("carta-final");
+        envelope.classList.add("carta-recolhendo");
+
+        // AGUARDA O PRIMEIRO MOVIMENTO
+        setTimeout(() => {
+
+            /*
+             FECHAMENTO - SEGUNDA ETAPA:
+             A CARTA ENTRA NO ENVELOPE,
+             FICANDO ATRÁS DA PARTE DA FRENTE.
+            */
+
+            envelope.classList.remove("carta-recolhendo");
+            envelope.classList.add("carta-entrando");
+
+            // AGUARDA A CARTA TERMINAR DE ENTRAR
+            setTimeout(() => {
+
+                /*
+                 TERCEIRA ETAPA:
+                 A ABA FECHA E O LACRE REAPARECE.
+                */
+
+                envelope.classList.remove("aberto");
+
+                envelope.classList.remove("carta-subindo");
+                envelope.classList.remove("carta-entrando");
+
+                envelope.setAttribute("aria-expanded", "false");
+
+                instrucao.style.display = "block";
+
+                // AGUARDA A ABA E O LACRE
+                setTimeout(() => {
+                    animacaoEmAndamento = false;
+                }, 1000);
+
+            }, 1200);
+
+        }, 1200);
+
+    } else {
+
+        animacaoEmAndamento = true;
+
+        // ABRE A ABA E INICIA A SUBIDA DA CARTA
+        envelope.classList.add("aberto");
+        envelope.classList.add("carta-subindo");
+
+        envelope.setAttribute("aria-expanded", "true");
+
+        instrucao.style.display = "none";
+
+        // PRIMEIRA ETAPA DA SUBIDA
+        setTimeout(() => {
+
+            // SEGUNDA ETAPA:
+            // CARTA SAI COMPLETAMENTE E VAI PARA FRENTE
+            envelope.classList.remove("carta-subindo");
+            envelope.classList.add("carta-final");
+
+            // AGUARDA A TRANSIÇÃO FINAL
+            setTimeout(() => {
+                animacaoEmAndamento = false;
+            }, 1200);
+
+        }, 1200);
+
+    }
+}
+
+// CRIAR NEVE
+const neve = document.getElementById("neve");
+
+for (let i = 0; i < 65; i++) {
+
+    const floco = document.createElement("span");
+
+    floco.className = "floco";
+    floco.innerHTML = "❄";
+
+    floco.style.left = Math.random() * 100 + "%";
+    floco.style.fontSize = (Math.random() * 15 + 8) + "px";
+    floco.style.animationDuration = (Math.random() * 8 + 5) + "s";
+    floco.style.animationDelay = (Math.random() * 10) + "s";
+
+    neve.appendChild(floco);
+}
+
+</script>
+
+</body>
+</html>
